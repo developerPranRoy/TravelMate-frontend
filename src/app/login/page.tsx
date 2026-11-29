@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import toast from 'react-hot-toast';
@@ -16,6 +16,17 @@ export default function LoginPage() {
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
+  // Set by pages that need a signed-in user, e.g. /flights/book/:id.
+  // Read from window rather than useSearchParams so this page needs no Suspense.
+  const [redirectTo, setRedirectTo] = useState('/');
+
+  useEffect(() => {
+    const target = new URLSearchParams(window.location.search).get('redirect');
+    // Only allow same-site paths, never an absolute URL.
+    if (target && target.startsWith('/') && !target.startsWith('//')) {
+      setRedirectTo(target);
+    }
+  }, []);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -28,7 +39,7 @@ export default function LoginPage() {
     try {
       await login(email, password);
       toast.success('Welcome back!');
-      router.push('/');
+      router.push(redirectTo);
     } catch (err: unknown) {
       toast.error(err instanceof Error ? err.message : 'Login failed');
     } finally {

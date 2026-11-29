@@ -2,6 +2,7 @@ import axios from 'axios';
 import {
   User, Destination, TourPackage, Booking,
   ApiResponse, PaginatedResponse, AuthResponse,
+  Airport, FlightOffer, FlightOfferDetails, FlightOrder, FlightBooking, PassengerDetails,
 } from '../types';
 
 const BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api';
@@ -127,6 +128,31 @@ export const adminApi = {
     api.get('/admin/bookings', { params }).then((r) => r.data),
   updateAgencyStatus: (id: string, status: string) =>
     api.patch(`/admin/agencies/${id}/status`, { status }).then((r) => r.data),
+};
+
+// --- Flights (Duffel, proxied through our backend so the API key stays server-side) ---
+export interface FlightSearchParams {
+  origin: string;
+  destination: string;
+  departureDate: string;
+  returnDate?: string;
+  passengers?: number;
+  cabinClass?: 'economy' | 'premium_economy' | 'business' | 'first';
+}
+
+export const flightsApi = {
+  search: (params: FlightSearchParams) =>
+    api.get<ApiResponse<FlightOffer[]>>('/flights/search', { params }).then((r) => r.data),
+  searchAirports: (query: string) =>
+    api.get<ApiResponse<Airport[]>>('/flights/airports', { params: { query } }).then((r) => r.data),
+  getOffer: (id: string) =>
+    api.get<ApiResponse<FlightOfferDetails>>(`/flights/offers/${id}`).then((r) => r.data),
+  createOrder: (data: { offerId: string; passengers: PassengerDetails[] }) =>
+    api
+      .post<ApiResponse<{ order: FlightOrder; booking: FlightBooking }>>('/flights/orders', data)
+      .then((r) => r.data),
+  getMyBookings: () =>
+    api.get<ApiResponse<FlightBooking[]>>('/flights/bookings').then((r) => r.data),
 };
 
 export default api;

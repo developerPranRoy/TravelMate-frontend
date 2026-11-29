@@ -2,8 +2,9 @@ import Link from 'next/link';
 import { destinationsApi, packagesApi } from '../lib/api';
 import DestinationCard from '../components/destinations/DestinationCard';
 import PackageCard from '../components/packages/PackageCard';
+import FlightSearchForm from '../components/flights/FlightSearchForm';
 import { Destination, TourPackage } from '../types';
-import { MapPin, ArrowRight, Star, Shield, Clock } from 'lucide-react';
+import { MapPin, ArrowRight, Star, Shield, Clock, PlaneTakeoff } from 'lucide-react';
 
 async function getData() {
   try {
@@ -61,6 +62,29 @@ export default async function HomePage() {
               <div className="text-sm text-muted">{s.label}</div>
             </div>
           ))}
+        </div>
+      </section>
+
+      {/* Flight search */}
+      <section className="pt-12">
+        <div className="container-app">
+          <div className="card p-6 sm:p-8">
+            <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
+              <div>
+                <h2 className="text-2xl font-bold text-text-main flex items-center gap-2">
+                  <PlaneTakeoff className="w-6 h-6 text-primary" />
+                  Book a flight
+                </h2>
+                <p className="text-muted text-sm mt-1">
+                  Search live fares and book in a few clicks — no agency needed.
+                </p>
+              </div>
+              <Link href="/flights" className="flex items-center gap-1 text-primary font-medium hover:gap-2 transition-all">
+                All flights <ArrowRight className="w-4 h-4" />
+              </Link>
+            </div>
+            <FlightSearchForm />
+          </div>
         </div>
       </section>
 

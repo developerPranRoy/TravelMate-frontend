@@ -45,6 +45,9 @@ export default function Navbar() {
             <Link href="/packages" className="text-muted hover:text-primary transition-colors font-medium">
               Packages
             </Link>
+            <Link href="/flights" className="text-muted hover:text-primary transition-colors font-medium">
+              Flights
+            </Link>
           </div>
 
           {/* Desktop auth */}
@@ -107,6 +110,8 @@ export default function Navbar() {
               onClick={() => setMobileOpen(false)}>Destinations</Link>
             <Link href="/packages" className="block py-2 text-muted hover:text-primary font-medium"
               onClick={() => setMobileOpen(false)}>Packages</Link>
+            <Link href="/flights" className="block py-2 text-muted hover:text-primary font-medium"
+              onClick={() => setMobileOpen(false)}>Flights</Link>
             {user ? (
               <>
                 <Link href={getDashboardLink()} className="block py-2 text-muted hover:text-primary font-medium"

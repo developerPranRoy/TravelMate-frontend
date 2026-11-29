@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import { useEffect } from 'react';
 import Link from 'next/link';
 import { PageLoader } from '../../components/ui/Loading';
-import { BookOpen, Package, Settings, Users, MapPin, BarChart3 } from 'lucide-react';
+import { BookOpen, Package, Settings, Users, MapPin, BarChart3, Plane } from 'lucide-react';
 
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {
   const { user, loading } = useAuth();
@@ -20,6 +20,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
 
   const customerLinks = [
     { href: '/dashboard/bookings', icon: BookOpen, label: 'My Bookings' },
+    { href: '/dashboard/flights', icon: Plane, label: 'My Flights' },
   ];
   const agencyLinks = [
     { href: '/dashboard/agency/packages', icon: Package, label: 'My Packages' },

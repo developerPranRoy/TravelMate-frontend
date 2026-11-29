@@ -66,6 +66,88 @@ export interface Booking {
   payment?: { id: string; amount: string; status: string };
 }
 
+// --- Flights (Duffel) ---
+
+export interface Airport {
+  iataCode: string;
+  name: string;
+  city: string | null;
+  country: string | null;
+  type: string | null;
+}
+
+export interface FlightSegment {
+  origin: string;
+  originName: string;
+  destination: string;
+  destinationName: string;
+  departingAt: string | null;
+  arrivingAt: string | null;
+  duration: string | null;
+  flightNumber: string;
+  airline: string;
+  aircraft: string | null;
+}
+
+export interface FlightSlice {
+  duration: string | null;
+  segments: FlightSegment[];
+}
+
+export interface FlightOffer {
+  id: string;
+  totalAmount: number;
+  currency: string;
+  cabinClass: string | null;
+  expiresAt: string | null;
+  airline: { name: string; iataCode: string };
+  slices: FlightSlice[];
+}
+
+export interface FlightOfferDetails extends FlightOffer {
+  passengerIds: string[];
+  identityDocumentsRequired: boolean;
+  priceGuaranteeExpiresAt: string | null;
+}
+
+export interface FlightOrder {
+  id: string;
+  bookingReference: string;
+  totalAmount: number;
+  currency: string;
+  airline: { name: string; iataCode: string };
+  passengerCount: number;
+  createdAt: string | null;
+  liveMode: boolean;
+  slices: FlightSlice[];
+}
+
+export interface FlightBooking {
+  id: string;
+  duffelOrderId: string;
+  bookingReference: string;
+  airlineName: string | null;
+  origin: string;
+  destination: string;
+  departureAt: string;
+  arrivingAt: string;
+  passengerCount: number;
+  totalAmount: string;
+  currency: string;
+  status: string;
+  createdAt: string;
+}
+
+export interface PassengerDetails {
+  title: 'mr' | 'ms' | 'mrs' | 'miss' | 'dr';
+  givenName: string;
+  familyName: string;
+  bornOn: string;
+  gender: 'm' | 'f';
+  email: string;
+  phoneNumber: string;
+}
+
 export interface ApiResponse<T> {
   success: boolean;
   data: T;
