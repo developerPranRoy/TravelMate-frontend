@@ -85,6 +85,7 @@ function FlightsContent() {
       <div className="container-app py-8">
         <div className="card p-5 sm:p-6 mb-8">
           <FlightSearchForm
+            key={queryString}
             defaultOrigin={origin}
             defaultDestination={destination}
             defaultDepartureDate={departureDate}
