@@ -66,6 +66,49 @@ export interface Booking {
   payment?: { id: string; amount: string; status: string };
 }
 
+// --- Places (OpenStreetMap) ---
+
+export type PlaceType =
+  | 'hotel'
+  | 'motel'
+  | 'resort'
+  | 'guest_house'
+  | 'hostel'
+  | 'apartment'
+  | 'chalet'
+  | 'camp_site'
+  | 'caravan_site'
+  | 'attraction'
+  | 'museum'
+  | 'gallery'
+  | 'viewpoint'
+  | 'zoo'
+  | 'theme_park';
+
+export interface Place {
+  id: string;
+  destinationId: string;
+  source: string;
+  externalId: string;
+  name: string;
+  type: PlaceType;
+  address: string | null;
+  latitude: number;
+  longitude: number;
+  phone: string | null;
+  website: string | null;
+  stars: number | null;
+  lastSyncedAt: string;
+}
+
+export interface PlaceSyncResult {
+  destinationId: string;
+  destinationName: string;
+  fetched: number;
+  saved: number;
+  removed: number;
+}
+
 // --- Flights (Duffel) ---
 
 export interface Airport {

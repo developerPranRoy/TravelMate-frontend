@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect, useCallback } from 'react';
-import { destinationsApi } from '../../../../lib/api';
+import { destinationsApi, placesApi } from '../../../../lib/api';
 import { Destination } from '../../../../types';
 import { PageLoader } from '../../../../components/ui/Loading';
 import EmptyState from '../../../../components/ui/EmptyState';
@@ -9,12 +9,14 @@ import Badge from '../../../../components/ui/Badge';
 import Button from '../../../../components/ui/Button';
 import Input from '../../../../components/ui/Input';
 import toast from 'react-hot-toast';
-import { Plus, X } from 'lucide-react';
+import { Plus, RefreshCw, X } from 'lucide-react';
 
 export default function AdminDestinationsPage() {
   const [destinations, setDestinations] = useState<Destination[]>([]);
   const [loading, setLoading] = useState(true);
   const [deleting, setDeleting] = useState<string | null>(null);
+  const [syncing, setSyncing] = useState<string | null>(null);
+  const [syncingAll, setSyncingAll] = useState(false);
   const [showForm, setShowForm] = useState(false);
   const [creating, setCreating] = useState(false);
   const [form, setForm] = useState({ name: '', country: '', description: '', imageUrl: '' });
@@ -72,13 +74,42 @@ export default function AdminDestinationsPage() {
     }
   };
 
+  const handleSync = async (id?: string) => {
+    if (id) setSyncing(id); else setSyncingAll(true);
+
+    try {
+      const res = await placesApi.sync(id ? { destinationId: id } : {});
+      const saved = res.data.reduce((sum, r) => sum + r.saved, 0);
+      const skipped = res.data.filter((r) => r.saved === 0).length;
+      toast.success(
+        `${saved} places synced across ${res.data.length} destination${res.data.length === 1 ? '' : 's'}` +
+          (skipped ? ` (${skipped} had nothing mapped)` : '')
+      );
+    } catch (err: unknown) {
+      toast.error(err instanceof Error ? err.message : 'Sync failed');
+    } finally {
+      setSyncing(null);
+      setSyncingAll(false);
+    }
+  };
+
   return (
     <div>
       <div className="flex items-center justify-between mb-6">
-        <h1 className="text-2xl font-bold">Destinations</h1>
-        <Button onClick={() => setShowForm(!showForm)} size="sm">
-          {showForm ? <><X className="w-4 h-4" /> Cancel</> : <><Plus className="w-4 h-4" /> Add</>}
-        </Button>
+        <div>
+          <h1 className="text-2xl font-bold">Destinations</h1>
+          <p className="text-sm text-muted mt-1">
+            Hotels and attractions are imported from OpenStreetMap.
+          </p>
+        </div>
+        <div className="flex items-center gap-2">
+          <Button variant="outline" size="sm" loading={syncingAll} onClick={() => handleSync()}>
+            {!syncingAll && <RefreshCw className="w-4 h-4" />} Sync places
+          </Button>
+          <Button onClick={() => setShowForm(!showForm)} size="sm">
+            {showForm ? <><X className="w-4 h-4" /> Cancel</> : <><Plus className="w-4 h-4" /> Add</>}
+          </Button>
+        </div>
       </div>
 
       {showForm && (
@@ -112,9 +143,19 @@ export default function AdminDestinationsPage() {
                 </div>
                 <p className="text-sm text-muted">{d.country}</p>
               </div>
-              <Button variant="danger" size="sm" loading={deleting === d.id} onClick={() => handleDelete(d.id)}>
-                Remove
-              </Button>
+              <div className="flex items-center gap-2">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  loading={syncing === d.id}
+                  onClick={() => handleSync(d.id)}
+                >
+                  {syncing !== d.id && <RefreshCw className="w-4 h-4" />} Sync
+                </Button>
+                <Button variant="danger" size="sm" loading={deleting === d.id} onClick={() => handleDelete(d.id)}>
+                  Remove
+                </Button>
+              </div>
             </div>
           ))}
         </div>

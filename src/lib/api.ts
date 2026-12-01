@@ -3,6 +3,7 @@ import {
   User, Destination, TourPackage, Booking,
   ApiResponse, PaginatedResponse, AuthResponse,
   Airport, FlightOffer, FlightOfferDetails, FlightOrder, FlightBooking, PassengerDetails,
+  Place, PlaceType, PlaceSyncResult,
 } from '../types';
 
 const BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api';
@@ -71,6 +72,19 @@ export const destinationsApi = {
   update: (id: string, data: Partial<Destination>) =>
     api.patch<ApiResponse<Destination>>(`/destinations/${id}`, data).then((r) => r.data),
   delete: (id: string) => api.delete(`/destinations/${id}`).then((r) => r.data),
+};
+
+// --- Places (OpenStreetMap) ---
+export const placesApi = {
+  list: (destinationId: string, type?: PlaceType) =>
+    api
+      .get<ApiResponse<Place[]>>('/places', {
+        params: { destinationId, ...(type ? { type } : {}) },
+      })
+      .then((r) => r.data),
+  /** Admin-only; the backend also accepts an x-sync-token header for cron jobs. */
+  sync: (data: { destinationId?: string; force?: boolean } = {}) =>
+    api.post<ApiResponse<PlaceSyncResult[]>>('/places/sync', data).then((r) => r.data),
 };
 
 // --- Packages ---

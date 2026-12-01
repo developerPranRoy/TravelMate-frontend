@@ -6,6 +6,7 @@ import Image from "next/image";
 import { destinationsApi } from "../../../lib/api";
 import { Destination } from "../../../types";
 import PackageCard from "../../../components/packages/PackageCard";
+import DestinationPlaces from "../../../components/places/DestinationPlaces";
 import { PageLoader } from "../../../components/ui/Loading";
 import EmptyState from "../../../components/ui/EmptyState";
 import { MapPin } from "lucide-react";
@@ -57,6 +58,8 @@ export default function DestinationDetailPage() {
         <p className="text-text-main text-lg mb-10 max-w-2xl">
           {destination.description}
         </p>
+
+        <DestinationPlaces destinationId={destination.id} />
 
         <h2 className="text-2xl font-bold mb-6">Available Packages</h2>
         {!destination.packages || destination.packages.length === 0 ? (
